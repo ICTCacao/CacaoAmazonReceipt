@@ -1,0 +1,6 @@
+build/
+.DS_Store
+xcuserdata/
+dist/*.app
+# Amazon のデータ（個人情報を含む）は入れない
+*.zip

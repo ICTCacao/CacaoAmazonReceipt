@@ -1,0 +1,374 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		3382DE68F174C32F4114B135 /* GuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C386F2E1CA55611C6E16E040 /* GuideView.swift */; };
+		3DA34837142D6821714D155A /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DEB10419AF80006B860A70B /* Models.swift */; };
+		55DA5C6C788EE05BC27E17DB /* InvoiceParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 163DBE3152AF81DC83B1B7CE /* InvoiceParser.swift */; };
+		5FCC7FDCC928049E45527069 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 839803536F9D92AFC099916C /* Assets.xcassets */; };
+		B61A23E859D1527C8BBD9C8F /* PDFKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 37018BB3371E6DB202BFC2C2 /* PDFKit.framework */; };
+		B938F2CDF310772F8E0986B5 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 24EEC91578CD8008513412B3 /* LICENSE */; };
+		CC1873D2FAA78A27EA72EF62 /* Actions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E73C482E37728E232EFF4A89 /* Actions.swift */; };
+		E029373C07AAFC0AF6614C5D /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51985952DF0395F20C0F7E05 /* Store.swift */; };
+		F2A08AD2E12E94CEBEA8D36B /* CacaoAmazonReceiptApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CA771491E8C058540E30800 /* CacaoAmazonReceiptApp.swift */; };
+		FB179E5C1356BAA7048A5003 /* CSVReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA2E17F15EF61387B998AAA2 /* CSVReader.swift */; };
+		FCAEA3731F4A82302C37F670 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D74A5CEE4D42402D1D45061 /* ContentView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		163DBE3152AF81DC83B1B7CE /* InvoiceParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvoiceParser.swift; sourceTree = "<group>"; };
+		1DEB10419AF80006B860A70B /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		20ABE13C1181C5E7382D49F3 /* CacaoAmazonReceipt.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CacaoAmazonReceipt.entitlements; sourceTree = "<group>"; };
+		24EEC91578CD8008513412B3 /* LICENSE */ = {isa = PBXFileReference; path = LICENSE; sourceTree = "<group>"; };
+		37018BB3371E6DB202BFC2C2 /* PDFKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PDFKit.framework; path = System/Library/Frameworks/PDFKit.framework; sourceTree = SDKROOT; };
+		3CA771491E8C058540E30800 /* CacaoAmazonReceiptApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacaoAmazonReceiptApp.swift; sourceTree = "<group>"; };
+		51985952DF0395F20C0F7E05 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		5C3BC26E5B77D6293D44C8D9 /* CacaoAmazonReceipt.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CacaoAmazonReceipt.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7D74A5CEE4D42402D1D45061 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		839803536F9D92AFC099916C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C386F2E1CA55611C6E16E040 /* GuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideView.swift; sourceTree = "<group>"; };
+		CA2E17F15EF61387B998AAA2 /* CSVReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVReader.swift; sourceTree = "<group>"; };
+		E73C482E37728E232EFF4A89 /* Actions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Actions.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		E3A31A87D1D5F47DC6818A95 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B61A23E859D1527C8BBD9C8F /* PDFKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		17B6BDC80086E1624498C135 = {
+			isa = PBXGroup;
+			children = (
+				24EEC91578CD8008513412B3 /* LICENSE */,
+				DC926EC21DBA041C19550560 /* CacaoAmazonReceipt */,
+				96162549250FFB7FFD719F29 /* Frameworks */,
+				AD36DBBF87164F237BF4037D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		4F7820517C3E4FCD4E8948F1 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				839803536F9D92AFC099916C /* Assets.xcassets */,
+				20ABE13C1181C5E7382D49F3 /* CacaoAmazonReceipt.entitlements */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		96162549250FFB7FFD719F29 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				37018BB3371E6DB202BFC2C2 /* PDFKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		AD36DBBF87164F237BF4037D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5C3BC26E5B77D6293D44C8D9 /* CacaoAmazonReceipt.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		DC926EC21DBA041C19550560 /* CacaoAmazonReceipt */ = {
+			isa = PBXGroup;
+			children = (
+				E73C482E37728E232EFF4A89 /* Actions.swift */,
+				3CA771491E8C058540E30800 /* CacaoAmazonReceiptApp.swift */,
+				7D74A5CEE4D42402D1D45061 /* ContentView.swift */,
+				CA2E17F15EF61387B998AAA2 /* CSVReader.swift */,
+				C386F2E1CA55611C6E16E040 /* GuideView.swift */,
+				163DBE3152AF81DC83B1B7CE /* InvoiceParser.swift */,
+				1DEB10419AF80006B860A70B /* Models.swift */,
+				51985952DF0395F20C0F7E05 /* Store.swift */,
+				4F7820517C3E4FCD4E8948F1 /* Resources */,
+			);
+			path = CacaoAmazonReceipt;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		97C14EC1FC9419CBE80DA3BD /* CacaoAmazonReceipt */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D3DEB5536C4B414CA6EDBC4F /* Build configuration list for PBXNativeTarget "CacaoAmazonReceipt" */;
+			buildPhases = (
+				65DB967F690B928A0AE78677 /* Sources */,
+				4FD0FC02E0FCF50D956E800C /* Resources */,
+				E3A31A87D1D5F47DC6818A95 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CacaoAmazonReceipt;
+			packageProductDependencies = (
+			);
+			productName = CacaoAmazonReceipt;
+			productReference = 5C3BC26E5B77D6293D44C8D9 /* CacaoAmazonReceipt.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		59E2F1CFA82638F4F13D1ECE /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					97C14EC1FC9419CBE80DA3BD = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = C721AC0341C797EB1412C926 /* Build configuration list for PBXProject "CacaoAmazonReceipt" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 17B6BDC80086E1624498C135;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = AD36DBBF87164F237BF4037D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				97C14EC1FC9419CBE80DA3BD /* CacaoAmazonReceipt */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4FD0FC02E0FCF50D956E800C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5FCC7FDCC928049E45527069 /* Assets.xcassets in Resources */,
+				B938F2CDF310772F8E0986B5 /* LICENSE in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		65DB967F690B928A0AE78677 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CC1873D2FAA78A27EA72EF62 /* Actions.swift in Sources */,
+				FB179E5C1356BAA7048A5003 /* CSVReader.swift in Sources */,
+				F2A08AD2E12E94CEBEA8D36B /* CacaoAmazonReceiptApp.swift in Sources */,
+				FCAEA3731F4A82302C37F670 /* ContentView.swift in Sources */,
+				3382DE68F174C32F4114B135 /* GuideView.swift in Sources */,
+				55DA5C6C788EE05BC27E17DB /* InvoiceParser.swift in Sources */,
+				3DA34837142D6821714D155A /* Models.swift in Sources */,
+				E029373C07AAFC0AF6614C5D /* Store.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		01B589BB2F110A28579209A0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = CacaoAmazonReceipt/Resources/CacaoAmazonReceipt.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = CacaoAmazonReceipt/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ictcacao.CacaoAmazonReceipt;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		404490FFB915C1B5BE8B2781 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		57558E0C86BFA7DF264C0DFA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = CacaoAmazonReceipt/Resources/CacaoAmazonReceipt.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = CacaoAmazonReceipt/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ictcacao.CacaoAmazonReceipt;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		F9F0A636AA75AABDCE4F01FE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C721AC0341C797EB1412C926 /* Build configuration list for PBXProject "CacaoAmazonReceipt" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F9F0A636AA75AABDCE4F01FE /* Debug */,
+				404490FFB915C1B5BE8B2781 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D3DEB5536C4B414CA6EDBC4F /* Build configuration list for PBXNativeTarget "CacaoAmazonReceipt" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				57558E0C86BFA7DF264C0DFA /* Debug */,
+				01B589BB2F110A28579209A0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 59E2F1CFA82638F4F13D1ECE /* Project object */;
+}
