@@ -26,6 +26,7 @@ struct ContentView: View {
                 filterBar
                 Divider()
                 table
+                    .overlay(alignment: .topLeading) { headerCheck }
                 Divider()
                 summaryBar
                     .background(Color("CacaoBar"))
@@ -117,6 +118,20 @@ struct ContentView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
+    }
+
+    /// 表の見出しのチェック（表示中の行をすべてチェック／すべて外す。一部だけなら「－」）
+    var headerCheck: some View {
+        let ids = rows.filter(\.hasPDF).map(\.id)
+        let on = ids.filter { store.catalog.docs[$0]?.checked == true }.count
+        let state: NSControl.StateValue = ids.isEmpty || on == 0 ? .off : (on == ids.count ? .on : .mixed)
+        return HeaderCheckbox(state: state, enabled: !ids.isEmpty) {
+            store.setChecked(ids, on != ids.count)
+        }
+        .frame(width: 18, height: 18)
+        .help(on == ids.count && !ids.isEmpty ? "表示中のチェックをすべて外す" : "表示中をすべてチェック")
+        .padding(.leading, 14)
+        .padding(.top, 5)
     }
 
     var table: some View {
@@ -217,28 +232,92 @@ struct ContentView: View {
     var summaryBar: some View {
         let all = store.catalog.docs.values.filter { $0.year == store.year }
         let on = all.filter(\.checked)
-        let shown = rows.filter(\.hasPDF).map(\.id)
+        let total = on.reduce(0) { $0 + $1.signedAmount }
         let missing = includeMissing ? store.rows(year: store.year, includeMissing: true).filter { !$0.hasPDF }.count : 0
-        return HStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 2) {
-                (Text("\(store.year)年: 書類 \(all.count) 件のうち ")
-                 + Text("チェック \(on.count) 件").bold().foregroundColor(.accentColor)
-                 + Text("・\(on.reduce(0) { $0 + $1.pages }) ページ・合計 ")
-                 + Text(yen(on.reduce(0) { $0 + $1.signedAmount })).bold().foregroundColor(.accentColor))
-                    .monospacedDigit()
-                if missing > 0 {
-                    Text("PDF のない注文が \(missing) 件あります（灰色の行。右クリックで Amazon の領収書を開けます）")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            Spacer()
-            Button("表示中をすべてチェック") { store.setChecked(shown, true) }
-                .disabled(shown.isEmpty)
-            Button("表示中のチェックを外す") { store.setChecked(shown, false) }
-                .disabled(shown.isEmpty)
+        return HStack(alignment: .center, spacing: 0) {
+            SummaryTile(label: "\(store.year)年・チェックした合計", value: yen(total), big: true)
+            SummaryTile(label: "書類", value: "\(on.count)", unit: "/ \(all.count) 件")
+            SummaryTile(label: "PDF", value: "\(on.reduce(0) { $0 + $1.pages })", unit: "ページ")
+            Divider().frame(height: 44).padding(.horizontal, 14)
+            detailComment(on: on, missing: missing)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
+    }
+
+    /// 下の帯の右側: 選んだ行の詳しい内容。選んでいなければ、チェックした書類の内訳
+    @ViewBuilder
+    func detailComment(on: [Doc], missing: Int) -> some View {
+        let picked = rows.filter { selection.contains($0.id) }
+        VStack(alignment: .leading, spacing: 3) {
+            if picked.count == 1, let r = picked.first {
+                let d = store.catalog.docs[r.id]
+                HStack(spacing: 8) {
+                    Text(r.hasPDF ? r.kind : "PDF のない注文").font(.caption).bold()
+                        .padding(.horizontal, 6).padding(.vertical, 1)
+                        .background(Capsule().fill(Color.accentColor.opacity(0.18)))
+                        .foregroundStyle(r.isRefund ? Color.red : Color.accentColor)
+                    Text(r.date).monospacedDigit()
+                    Text(r.issuer).foregroundStyle(.secondary).lineLimit(1)
+                    Spacer(minLength: 8)
+                    Text(r.amountText).font(.title3).bold().monospacedDigit()
+                        .foregroundStyle(r.isRefund ? Color.red : Color.primary)
+                }
+                Text(r.items.isEmpty ? "（商品名を読み取れませんでした）" : r.items)
+                    .lineLimit(2).textSelection(.enabled)
+                Text(["注文番号 \(r.orderID)",
+                      (d?.invoiceNo ?? "").isEmpty ? nil : "請求書番号 \(d!.invoiceNo)",
+                      r.hasPDF ? "\(r.pages) ページ" : "右クリックで Amazon の領収書を開けます"]
+                        .compactMap { $0 }.joined(separator: "・"))
+                    .font(.caption).foregroundStyle(.secondary).monospacedDigit().textSelection(.enabled)
+            } else if picked.count > 1 {
+                let docs = picked.compactMap { store.catalog.docs[$0.id] }
+                (Text("選んだ \(picked.count) 行").bold()
+                 + Text("　合計 ") + Text(yen(docs.reduce(0) { $0 + $1.signedAmount })).bold().foregroundColor(.accentColor)
+                 + Text("　うちチェックあり \(docs.filter(\.checked).count) 件"))
+                    .monospacedDigit()
+                Text("スペースキーでチェックを切り替えます。右クリックで PDF や Amazon の注文を開けます。")
+                    .font(.caption).foregroundStyle(.secondary)
+            } else {
+                let refunds = on.filter(\.isRefund)
+                let byKind = Dictionary(grouping: on.filter { !$0.isRefund }, by: \.kind)
+                    .sorted { $0.value.count > $1.value.count }
+                    .map { "\($0.key) \($0.value.count) 件 \(yen($0.value.reduce(0) { $0 + $1.signedAmount }))" }
+                Text(on.isEmpty ? "チェックした書類はまだありません。見出しのチェックで、表に出ている行をすべてチェックできます。"
+                     : "内訳: " + (byKind + (refunds.isEmpty ? [] : ["返金 \(refunds.count) 件 −\(yen(refunds.reduce(0) { $0 + abs($1.amount ?? 0) }))"])).joined(separator: "・"))
+                    .monospacedDigit().lineLimit(2)
+                Text("行を選ぶと、ここに商品名や請求書番号を出します。")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            if missing > 0 {
+                Text("PDF のない注文が \(missing) 件あります（灰色の行。右クリックで Amazon の領収書を開けます）")
+                    .font(.caption).foregroundStyle(.orange)
+            }
+        }
+    }
+}
+
+/// 下の帯の数字のかたまり（見出しは小さく、数字は大きく）
+struct SummaryTile: View {
+    var label: String
+    var value: String
+    var unit: String = ""
+    var big = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(label).font(.caption).foregroundStyle(.secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(value)
+                    .font(.system(size: big ? 26 : 20, weight: .bold))
+                    .monospacedDigit()
+                    .foregroundStyle(big ? Color.accentColor : Color.primary)
+                if !unit.isEmpty { Text(unit).font(.callout).foregroundStyle(.secondary) }
+            }
+        }
+        .frame(minWidth: big ? 200 : 96, alignment: .leading)
+        .padding(.trailing, 22)
     }
 }
 
@@ -338,5 +417,33 @@ struct EmptyDropView: View {
                               style: StrokeStyle(lineWidth: targeted ? 4 : 2, dash: [10, 6]))
                 .padding(24)
         )
+    }
+}
+
+
+// MARK: - 見出しのチェック（SwiftUI の Toggle では「一部だけ」の表示ができないので NSButton を使う）
+struct HeaderCheckbox: NSViewRepresentable {
+    var state: NSControl.StateValue
+    var enabled: Bool
+    var action: () -> Void
+
+    func makeNSView(context: Context) -> NSButton {
+        let b = NSButton(checkboxWithTitle: "", target: context.coordinator, action: #selector(Coordinator.clicked))
+        b.allowsMixedState = true
+        return b
+    }
+
+    func updateNSView(_ b: NSButton, context: Context) {
+        context.coordinator.action = action
+        b.state = state
+        b.isEnabled = enabled
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(action: action) }
+
+    final class Coordinator: NSObject {
+        var action: () -> Void
+        init(action: @escaping () -> Void) { self.action = action }
+        @objc func clicked() { action() }
     }
 }

@@ -112,8 +112,23 @@ tbody tr.refund td.kind, tbody tr.refund td.r { color: var(--refund); }
 td.num, td.mono { font-variant-numeric: tabular-nums; }
 td.oid { color: var(--sub); font-variant-numeric: tabular-nums; }
 
-.summary { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--panel); }
-#sumText b { color: var(--accent); }
+.summary { display: flex; align-items: center; gap: 22px; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--panel); min-height: 64px; }
+.tile { min-width: 96px; }
+.tile.big { min-width: 200px; }
+.tile .lab { font-size: 11px; color: var(--sub); }
+.tile .val { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.25; }
+.tile .val small { font-size: 12px; font-weight: 400; color: var(--sub); margin-left: 4px; }
+.tile.big .val { font-size: 26px; color: var(--accent); }
+.vline { align-self: stretch; width: 1px; background: var(--line); margin: 4px 0; }
+.detail { flex: 1; min-width: 0; font-variant-numeric: tabular-nums; }
+.detail > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.detail .head { display: flex; align-items: baseline; gap: 8px; }
+.detail .head .who { color: var(--sub); overflow: hidden; text-overflow: ellipsis; }
+.detail .head .amt { margin-left: auto; font-size: 17px; font-weight: 700; }
+.detail .badge { font-size: 11px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); border-radius: 9px; padding: 1px 7px; }
+.detail .refund { color: var(--refund); }
+.detail b { color: var(--accent); }
+.note.warn { color: var(--missing); }
 
 .overlay {
   position: fixed; inset: 0; z-index: 10;

@@ -13,7 +13,7 @@ import { pdfText } from "./pdftext.ts";
 import { physicalOrders, digitalOrders, type Order } from "./csv.ts";
 import {
   type Catalog, type Doc, type Row, emptyCatalog, years, rows as buildRows, checkedDocs, mergeOrders,
-  listCSV, signedAmount, yen, yearOf, orderURL, receiptURL, REQUEST_URL,
+  listCSV, signedAmount, isRefund, yen, yearOf, orderURL, receiptURL, REQUEST_URL,
 } from "./model.ts";
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -136,12 +136,61 @@ function renderSummary() {
   const on = all.filter((d) => d.checked);
   const pages = on.reduce((s, d) => s + d.pages, 0);
   const sum = on.reduce((s, d) => s + signedAmount(d), 0);
-  $("sumText").innerHTML = `${year}年: 書類 ${all.length} 件のうち <b>チェック ${on.length} 件</b>・${pages} ページ・合計 <b>${yen(sum)}</b>`;
+  $("sumLabel").textContent = `${year}年・チェックした合計`;
+  $("sumTotal").textContent = yen(sum);
+  $("sumCount").textContent = String(on.length);
+  $("sumOf").textContent = `/ ${all.length} 件`;
+  $("sumPages").textContent = String(pages);
   const missing = includeMissing ? buildRows(catalog, year, true).filter((r) => !r.hasPDF).length : 0;
   $("missingText").textContent = missing ? `PDF のない注文が ${missing} 件あります（灰色の行。右クリックで Amazon の領収書を開けます）` : "";
-  const ids = shown.filter((r) => r.hasPDF).length;
-  $<HTMLButtonElement>("btnCheckShown").disabled = ids === 0;
-  $<HTMLButtonElement>("btnUncheckShown").disabled = ids === 0;
+  renderDetail();
+  // 見出しのチェック: 全部なら ✓、一部なら「－」、なしなら空
+  const pdfRows = shown.filter((r) => r.hasPDF);
+  const onCount = pdfRows.filter((r) => catalog.docs[r.id]?.checked).length;
+  const head = $<HTMLInputElement>("checkAll");
+  head.disabled = pdfRows.length === 0;
+  head.checked = pdfRows.length > 0 && onCount === pdfRows.length;
+  head.indeterminate = onCount > 0 && onCount < pdfRows.length;
+  head.title = head.checked ? "表示中のチェックをすべて外す" : "表示中をすべてチェック";
+}
+
+/** 下の帯の右側: 選んだ行の詳しい内容。選んでいなければ、チェックした書類の内訳 */
+function renderDetail() {
+  const on = Object.values(catalog.docs).filter((d) => yearOf(d) === year && d.checked);
+  const picked = shown.filter((r) => selection.has(r.id));
+  const main = $("detailMain"), sub = $("detailSub");
+  if (picked.length === 1) {
+    const r = picked[0];
+    const d = catalog.docs[r.id];
+    const cls = r.isRefund ? " refund" : "";
+    main.innerHTML =
+      `<div class="head"><span class="badge${cls}">${esc(r.hasPDF ? r.kind : "PDF のない注文")}</span>` +
+      `<span>${r.date}</span><span class="who">${esc(r.issuer)}</span>` +
+      `<span class="amt${cls}">${r.hasPDF || r.amount ? yen(r.amount) : ""}</span></div>` +
+      `<div title="${esc(r.items)}">${esc(r.items || "（商品名を読み取れませんでした）")}</div>`;
+    sub.textContent = [
+      `注文番号 ${r.orderID}`,
+      d?.invoiceNo ? `請求書番号 ${d.invoiceNo}` : "",
+      r.hasPDF ? `${r.pages} ページ` : "右クリックで Amazon の領収書を開けます",
+    ].filter(Boolean).join("・");
+  } else if (picked.length > 1) {
+    const docs = picked.map((r) => catalog.docs[r.id]).filter(Boolean);
+    main.innerHTML = `<b style="color:inherit">選んだ ${picked.length} 行</b>　合計 <b>${yen(docs.reduce((s, d) => s + signedAmount(d), 0))}</b>　うちチェックあり ${docs.filter((d) => d.checked).length} 件`;
+    sub.textContent = "スペースキーでチェックを切り替えます。右クリックで PDF や Amazon の注文を開けます。";
+  } else {
+    if (!on.length) {
+      main.textContent = "チェックした書類はまだありません。見出しのチェックで、表に出ている行をすべてチェックできます。";
+    } else {
+      const groups = new Map<string, Doc[]>();
+      for (const d of on.filter((d) => !isRefund(d))) groups.set(d.kind, [...(groups.get(d.kind) ?? []), d]);
+      const parts = [...groups].sort((a, b) => b[1].length - a[1].length)
+        .map(([k, ds]) => `${esc(k)} ${ds.length} 件 ${yen(ds.reduce((s, d) => s + signedAmount(d), 0))}`);
+      const refunds = on.filter(isRefund);
+      if (refunds.length) parts.push(`<span class="refund">返金 ${refunds.length} 件 −${yen(refunds.reduce((s, d) => s + Math.abs(d.amount ?? 0), 0))}</span>`);
+      main.innerHTML = "内訳: " + parts.join("・");
+    }
+    sub.textContent = "行を選ぶと、ここに商品名や請求書番号を出します。";
+  }
 }
 
 function setChecked(ids: string[], on: boolean) {
@@ -466,6 +515,7 @@ function selectRow(id: string, e: MouseEvent) {
     anchor = id;
   }
   document.querySelectorAll<HTMLTableRowElement>("#tbody tr").forEach((tr) => tr.classList.toggle("sel", selection.has(tr.dataset.id!)));
+  renderDetail();
 }
 
 function bind() {
@@ -492,11 +542,18 @@ function bind() {
     render();
   };
   $<HTMLInputElement>("search").oninput = (e) => { search = (e.target as HTMLInputElement).value; renderTable(); renderSummary(); };
-  $("btnCheckShown").onclick = () => setChecked(shown.filter((r) => r.hasPDF).map((r) => r.id), true);
-  $("btnUncheckShown").onclick = () => setChecked(shown.filter((r) => r.hasPDF).map((r) => r.id), false);
+
+  $("checkAll").onclick = (e) => {
+    e.stopPropagation();
+    const ids = shown.filter((r) => r.hasPDF).map((r) => r.id);
+    const allOn = ids.length > 0 && ids.every((id) => catalog.docs[id]?.checked);
+    setChecked(ids, !allOn);
+    renderSummary();
+  };
 
   document.querySelectorAll<HTMLElement>("thead th").forEach((th) => {
-    th.onclick = () => {
+    th.onclick = (e) => {
+      if ((e.target as HTMLElement).id === "checkAll") return;
       const k = th.dataset.key as keyof Row;
       if (sortKey === k) sortDesc = !sortDesc; else { sortKey = k; sortDesc = false; }
       renderTable();
@@ -543,6 +600,7 @@ function bind() {
       e.preventDefault();
       selection = new Set(shown.map((r) => r.id));
       renderTable();
+      renderDetail();
       return;
     }
     if (e.key === " ") {

@@ -1,6 +1,6 @@
 [package]
 name = "cacaoamazonreceiptwin"
-version = "1.0.1"
+version = "1.0.2"
 description = "CacaoAmazonReceipt Windows 版（Amazon のデータのリクエストの zip から、年ごとの領収書 PDF を作る）"
 authors = ["ICTCacao"]
 edition = "2021"
