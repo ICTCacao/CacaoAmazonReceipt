@@ -29,8 +29,9 @@ fi
 if ! LC_ALL=C grep -aqF "Windows 版 $ver" "$rel/cacaoamazonreceiptwin.exe"; then
   echo "exe の版が $ver ではありません（古いビルド）。--no-build を外して作り直してください: $rel"; exit 1
 fi
-setup=$(ls $rel/bundle/nsis/*-setup.exe | head -1)
-[[ -f "$setup" ]] || { echo "setup.exe が見つかりません（先にビルド）: $rel"; exit 1; }
+# nsis のフォルダには前の版の setup.exe も残っているので、今の版の名前のものだけを選ぶ
+setup=$rel/bundle/nsis/CacaoAmazonReceipt_${ver}_$arch-setup.exe
+[[ -f "$setup" ]] || { echo "今の版（$ver）の setup.exe が見つかりません（先にビルド）: $setup"; exit 1; }
 mkdir -p ../dist
 rm -f ../dist/CacaoAmazonReceipt-*-Windows-$arch-setup.exe ../dist/CacaoAmazonReceipt-*-Windows-$arch.zip
 cp "$setup" "../dist/CacaoAmazonReceipt-$ver-Windows-$arch-setup.exe"
