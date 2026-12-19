@@ -91,6 +91,22 @@ final class Store: ObservableObject {
         if changed { save() }
     }
 
+    /// 一覧に出す内容（PDF の商品名。なければ CSV の商品名）
+    func displayItems(_ d: Doc) -> String {
+        let s = d.items.isEmpty ? (catalog.orders[d.orderID]?.names.joined(separator: " / ") ?? "") : d.items
+        return s.trimmingCharacters(in: .whitespaces)
+    }
+
+    /// ids と同じ内容で、ほかにチェックが付いている書類（年をまたいで探す）
+    func sameContentChecked(as ids: [String]) -> [Doc] {
+        let idSet = Set(ids)
+        let keys = Set(ids.compactMap { catalog.docs[$0] }.map(displayItems).filter { !$0.isEmpty })
+        guard !keys.isEmpty else { return [] }
+        return catalog.docs.values.filter { d in
+            d.checked && !idSet.contains(d.id) && keys.contains(displayItems(d))
+        }
+    }
+
     func toggle(_ id: String) {
         guard let d = catalog.docs[id] else { return }
         setChecked([id], !d.checked)

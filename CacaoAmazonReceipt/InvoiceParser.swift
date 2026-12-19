@@ -43,7 +43,7 @@ enum InvoiceParser {
         r.date = date(after: "注文日", text)
             ?? date(after: "(?:請求書発行日|返還請求書発行日|請求日|発行日|返金日)", text) ?? ""
 
-        r.invoiceNo = first(#"(?:返還請求書番号|請求書番号|請求番号)[:：]?\s*([A-Za-z0-9][A-Za-z0-9\-_]+)"#, text) ?? ""
+        r.invoiceNo = first(#"(?:返還請求書番号|請求書番号|請求番号)[:：]?[ \t]*([A-Za-z0-9][A-Za-z0-9\-_]+)"#, text) ?? ""
 
         // 発行者: 「発行者 ○○」が同じ行にあればそれ。なければ会社名らしい行
         if let v = first(#"(?m)^\s*発行者[:：]?[ \t]+(\S.*)$"#, text) {
@@ -140,7 +140,7 @@ enum InvoiceParser {
         guard let start = lines.firstIndex(where: { $0.hasSuffix("明細") && $0.count <= 8 }) else {
             // 古い形: 「1 ãµã³ãã«éä¿¡ ￥361 10% ￥36 ￥397 ￥397」の1行に数量・商品名・金額が並ぶ
             for line in lines where !line.hasPrefix("合計") {
-                if let name = first(#"^\d+\s+(.+?)\s+[￥¥]-?[\d,]+"#, line) { return name }
+                if let name = first(#"^\d+\s+([^￥¥]+?)\s+-?[￥¥]-?[\d,]+"#, line) { return name }
             }
             return ""
         }
@@ -157,6 +157,7 @@ enum InvoiceParser {
         var s = out.joined()
         // 「… | B000000000」「… 1 355.00 10% 390.00 390.00」を落とす
         if let r = s.range(of: #"\s*\|\s*[A-Z0-9]{10}.*$"#, options: .regularExpression) { s.removeSubrange(r) }
+        if let r = s.range(of: #"\s*\|\s*$"#, options: .regularExpression) { s.removeSubrange(r) }
         if let r = s.range(of: #"\s+\d+\s+[￥¥]?-?[\d,]+(\.\d+)?\s+\d+%.*$"#, options: .regularExpression) { s.removeSubrange(r) }
         return s.trimmingCharacters(in: .whitespaces)
     }

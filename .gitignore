@@ -4,3 +4,13 @@ xcuserdata/
 dist/*.app
 # Amazon のデータ（個人情報を含む）は入れない
 *.zip
+# Windows 版（CacaoAmazonReceiptWin: Tauri）
+CacaoAmazonReceiptWin/node_modules/
+CacaoAmazonReceiptWin/dist/
+CacaoAmazonReceiptWin/public/cmaps/
+CacaoAmazonReceiptWin/public/standard_fonts/
+CacaoAmazonReceiptWin/src-tauri/target/
+CacaoAmazonReceiptWin/src-tauri/gen/schemas/
+dist/.tmp-*.dmg
+# 配布物の zip（Windows 版）は入れる
+!dist/*.zip

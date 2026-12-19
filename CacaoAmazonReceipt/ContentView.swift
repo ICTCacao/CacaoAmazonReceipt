@@ -18,6 +18,7 @@ struct ContentView: View {
     var body: some View {
         VStack(spacing: 0) {
             StepBar()
+                .background(Color("CacaoBar"))
             Divider()
             if store.isEmpty {
                 EmptyDropView(targeted: dropTargeted)
@@ -27,8 +28,11 @@ struct ContentView: View {
                 table
                 Divider()
                 summaryBar
+                    .background(Color("CacaoBar"))
             }
         }
+        .background(Color("CacaoBackground"))
+        .tint(.accentColor)
         .overlay {
             if dropTargeted && !store.isEmpty {
                 RoundedRectangle(cornerRadius: 12)
@@ -120,7 +124,11 @@ struct ContentView: View {
         return Table(rows, selection: $selection, sortOrder: $sortOrder) {
             TableColumn("", value: \.checkedSort) { row in
                 if row.hasPDF {
-                    Toggle("", isOn: Binding(get: { row.checked }, set: { store.setChecked(targets(for: row.id), $0) }))
+                    Toggle("", isOn: Binding(get: { row.checked }, set: { on in
+                        let ids = targets(for: row.id)
+                        // 外すときは、同じ内容のほかの書類もまとめて外すか聞く（ダイアログはこの操作が終わってから出す）
+                        if on { store.setChecked(ids, true) } else { DispatchQueue.main.async { Actions.uncheck(ids, store) } }
+                    }))
                         .labelsHidden()
                         .toggleStyle(.checkbox)
                 } else {
@@ -166,7 +174,7 @@ struct ContentView: View {
             let ids = selection.filter { store.catalog.docs[$0] != nil }
             guard !ids.isEmpty else { return .ignored }
             let allOn = ids.allSatisfy { store.catalog.docs[$0]?.checked == true }
-            store.setChecked(Array(ids), !allOn)
+            if allOn { DispatchQueue.main.async { Actions.uncheck(Array(ids), store) } } else { store.setChecked(Array(ids), true) }
             return .handled
         }
     }
@@ -184,7 +192,7 @@ struct ContentView: View {
         }).filter { !$0.isEmpty }
         if !docIDs.isEmpty {
             Button("チェックを付ける") { store.setChecked(Array(docIDs), true) }
-            Button("チェックを外す") { store.setChecked(Array(docIDs), false) }
+            Button("チェックを外す") { Actions.uncheck(Array(docIDs), store) }
             Divider()
             Button("PDF を開く") { openPDFs(ids) }
         }
@@ -213,7 +221,10 @@ struct ContentView: View {
         let missing = includeMissing ? store.rows(year: store.year, includeMissing: true).filter { !$0.hasPDF }.count : 0
         return HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(store.year)年: 書類 \(all.count) 件のうち **チェック \(on.count) 件**・\(on.reduce(0) { $0 + $1.pages }) ページ・合計 **\(yen(on.reduce(0) { $0 + $1.signedAmount }))**")
+                (Text("\(store.year)年: 書類 \(all.count) 件のうち ")
+                 + Text("チェック \(on.count) 件").bold().foregroundColor(.accentColor)
+                 + Text("・\(on.reduce(0) { $0 + $1.pages }) ページ・合計 ")
+                 + Text(yen(on.reduce(0) { $0 + $1.signedAmount })).bold().foregroundColor(.accentColor))
                     .monospacedDigit()
                 if missing > 0 {
                     Text("PDF のない注文が \(missing) 件あります（灰色の行。右クリックで Amazon の領収書を開けます）")

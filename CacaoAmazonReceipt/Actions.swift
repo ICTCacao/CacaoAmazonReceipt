@@ -96,6 +96,33 @@ enum Actions {
         }
     }
 
+    /// チェックを外す。同じ内容の書類がほかにもチェックされていれば、まとめて外すかを聞く
+    static func uncheck(_ ids: [String], _ store: Store) {
+        let docIDs = ids.filter { store.catalog.docs[$0]?.checked == true }
+        guard !docIDs.isEmpty else { return }
+        let others = store.sameContentChecked(as: docIDs)
+        if others.isEmpty {
+            store.setChecked(docIDs, false)
+            return
+        }
+        let names = Array(Set(docIDs.compactMap { store.catalog.docs[$0] }.map(store.displayItems)).filter { !$0.isEmpty }).sorted()
+        let shown = names.prefix(3).map { "「\(String($0.prefix(40)))」" }.joined(separator: "\n")
+            + (names.count > 3 ? "\nほか \(names.count - 3) 種類" : "")
+        let byYear = Dictionary(grouping: others, by: \.year).sorted { $0.key > $1.key }
+            .map { "\($0.key)年 \($0.value.count) 件" }.joined(separator: "・")
+        let a = NSAlert()
+        a.messageText = "同じ内容の書類が、ほかに \(others.count) 件チェックされています"
+        a.informativeText = "\(shown)\n\n（\(byYear)）\nこれらのチェックもすべて外しますか？"
+        a.addButton(withTitle: "すべて外す")
+        a.addButton(withTitle: "これだけ外す")
+        a.addButton(withTitle: "やめる")
+        switch a.runModal() {
+        case .alertFirstButtonReturn: store.setChecked(docIDs + others.map(\.id), false)
+        case .alertSecondButtonReturn: store.setChecked(docIDs, false)
+        default: break
+        }
+    }
+
     static func confirmErase(_ store: Store) {
         let a = NSAlert()
         a.messageText = "取り込んだデータをすべて消しますか？"
