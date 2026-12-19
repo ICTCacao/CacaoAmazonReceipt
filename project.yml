@@ -33,8 +33,8 @@ targets:
       properties:
         CFBundleDisplayName: CacaoAmazonReceipt
         CFBundleName: CacaoAmazonReceipt
-        CFBundleShortVersionString: "1.0.2"
-        CFBundleVersion: "1.0.2"
+        CFBundleShortVersionString: "1.0.3"
+        CFBundleVersion: "1.0.3"
         LSMinimumSystemVersion: "14.0"
         CFBundleDevelopmentRegion: ja
         CFBundleLocalizations: [ja]

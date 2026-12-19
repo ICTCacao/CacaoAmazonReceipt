@@ -8,6 +8,8 @@ struct ContentView: View {
     @State private var search = ""
     @State private var show: Show = .all
     @AppStorage("includeMissing") private var includeMissing = true
+    /// 行を選んだら、その PDF を別窓に出す
+    @AppStorage("previewOnClick") private var previewOnClick = true
     @State private var dropTargeted = false
 
     enum Show: String, CaseIterable, Identifiable {
@@ -71,6 +73,8 @@ struct ContentView: View {
             return Alert(title: Text(m.title), message: Text(m.text))
         }
         .onChange(of: store.year) { selection.removeAll() }
+        .onChange(of: selection) { if previewOnClick { updatePreview(open: true) } }
+        .onChange(of: previewOnClick) { _, on in if on { updatePreview(open: true) } else { PDFPreview.shared.close() } }
         .disabled(store.busy != nil)
     }
 
@@ -111,6 +115,7 @@ struct ContentView: View {
             .labelsHidden()
             .frame(width: 260)
             Toggle("PDF のない注文も出す", isOn: $includeMissing)
+            Toggle("選んだ行の PDF を別窓に出す", isOn: $previewOnClick)
             Spacer()
             TextField("絞り込む（商品名・発行者・注文番号）", text: $search)
                 .textFieldStyle(.roundedBorder)
@@ -209,7 +214,8 @@ struct ContentView: View {
             Button("チェックを付ける") { store.setChecked(Array(docIDs), true) }
             Button("チェックを外す") { Actions.uncheck(Array(docIDs), store) }
             Divider()
-            Button("PDF を開く") { openPDFs(ids) }
+            Button("PDF を別窓で見る") { updatePreview(ids, open: true) }
+            Button("PDF をプレビューで開く") { openPDFs(ids) }
         }
         if orderIDs.count == 1, let o = orderIDs.first {
             Divider()
@@ -219,6 +225,19 @@ struct ContentView: View {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(o, forType: .string)
             }
+        }
+    }
+
+    /// 選んだ 1 行の PDF を別窓に出す。open が false なら、窓が開いているときだけ書き換える
+    func updatePreview(_ ids: Set<Row.ID>? = nil, open: Bool) {
+        let ids = ids ?? selection
+        guard ids.count == 1, let id = ids.first else { return }
+        if let d = store.catalog.docs[id] {
+            let title = "\(d.date)　\(d.kind)　\(d.issuer)　\(yen(d.signedAmount))"
+            if open || PDFPreview.shared.isVisible { PDFPreview.shared.show(store.pdfURL(id), title: title) }
+        } else {
+            PDFPreview.shared.showMessage("この注文には PDF がありません。\n右クリックで Amazon の領収書を開けます。",
+                                          title: "PDF のない注文")
         }
     }
 
@@ -277,7 +296,7 @@ struct ContentView: View {
                  + Text("　合計 ") + Text(yen(docs.reduce(0) { $0 + $1.signedAmount })).bold().foregroundColor(.accentColor)
                  + Text("　うちチェックあり \(docs.filter(\.checked).count) 件"))
                     .monospacedDigit()
-                Text("スペースキーでチェックを切り替えます。右クリックで PDF や Amazon の注文を開けます。")
+                Text("スペースキーでチェックを切り替えます。1 行だけ選ぶと PDF を別窓に出します。右クリックで Amazon の注文も開けます。")
                     .font(.caption).foregroundStyle(.secondary)
             } else {
                 let refunds = on.filter(\.isRefund)

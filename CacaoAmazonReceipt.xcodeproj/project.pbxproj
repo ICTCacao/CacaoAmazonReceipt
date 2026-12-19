@@ -11,6 +11,7 @@
 		3DA34837142D6821714D155A /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DEB10419AF80006B860A70B /* Models.swift */; };
 		55DA5C6C788EE05BC27E17DB /* InvoiceParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 163DBE3152AF81DC83B1B7CE /* InvoiceParser.swift */; };
 		5FCC7FDCC928049E45527069 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 839803536F9D92AFC099916C /* Assets.xcassets */; };
+		9D9A0891C152C43658B30516 /* PDFPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 943E05A0BAE111CE00B6FF3E /* PDFPreview.swift */; };
 		B61A23E859D1527C8BBD9C8F /* PDFKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 37018BB3371E6DB202BFC2C2 /* PDFKit.framework */; };
 		B938F2CDF310772F8E0986B5 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 24EEC91578CD8008513412B3 /* LICENSE */; };
 		CC1873D2FAA78A27EA72EF62 /* Actions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E73C482E37728E232EFF4A89 /* Actions.swift */; };
@@ -31,6 +32,7 @@
 		5C3BC26E5B77D6293D44C8D9 /* CacaoAmazonReceipt.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CacaoAmazonReceipt.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7D74A5CEE4D42402D1D45061 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		839803536F9D92AFC099916C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		943E05A0BAE111CE00B6FF3E /* PDFPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFPreview.swift; sourceTree = "<group>"; };
 		C386F2E1CA55611C6E16E040 /* GuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideView.swift; sourceTree = "<group>"; };
 		CA2E17F15EF61387B998AAA2 /* CSVReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVReader.swift; sourceTree = "<group>"; };
 		E73C482E37728E232EFF4A89 /* Actions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Actions.swift; sourceTree = "<group>"; };
@@ -93,6 +95,7 @@
 				C386F2E1CA55611C6E16E040 /* GuideView.swift */,
 				163DBE3152AF81DC83B1B7CE /* InvoiceParser.swift */,
 				1DEB10419AF80006B860A70B /* Models.swift */,
+				943E05A0BAE111CE00B6FF3E /* PDFPreview.swift */,
 				51985952DF0395F20C0F7E05 /* Store.swift */,
 				4F7820517C3E4FCD4E8948F1 /* Resources */,
 			);
@@ -179,6 +182,7 @@
 				3382DE68F174C32F4114B135 /* GuideView.swift in Sources */,
 				55DA5C6C788EE05BC27E17DB /* InvoiceParser.swift in Sources */,
 				3DA34837142D6821714D155A /* Models.swift in Sources */,
+				9D9A0891C152C43658B30516 /* PDFPreview.swift in Sources */,
 				E029373C07AAFC0AF6614C5D /* Store.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
