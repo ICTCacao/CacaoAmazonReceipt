@@ -35,6 +35,8 @@ let sortKey: keyof Row = "date";
 let sortDesc = false;
 let selection = new Set<string>();
 let anchor: string | null = null;
+/** チェックを切り替えた行が絞り込みで消えたときに、次に選ぶ行 */
+let pendingNext: string | null = null;
 let shown: Row[] = [];
 let busy = false;
 /** 行を選んだら、その PDF を別窓に出す */
@@ -130,6 +132,17 @@ function renderTable() {
   }
   $("tbody").innerHTML = html.join("");
   wrap.scrollTop = top;
+  // 「チェックあり」「チェックなし」で、切り替えた行が一覧から消えたら、その次の行を選ぶ
+  const next = pendingNext;
+  pendingNext = null;
+  if (next && !shown.some((r) => selection.has(r.id)) && shown.some((r) => r.id === next)) {
+    selection = new Set([next]);
+    anchor = next;
+    const tr = document.querySelector<HTMLElement>(`#tbody tr[data-id="${next}"]`);
+    tr?.classList.add("sel");
+    tr?.scrollIntoView({ block: "nearest" });
+    if (previewOnClick) updatePreview();
+  }
   document.querySelectorAll<HTMLElement>("thead th").forEach((th) => {
     th.classList.toggle("sorted", th.dataset.key === sortKey);
     th.classList.toggle("desc", th.dataset.key === sortKey && sortDesc);
@@ -199,13 +212,23 @@ function renderDetail() {
   }
 }
 
+/** 切り替える行の次（なければ前）の行を覚えておく */
+function rememberNext(ids: string[]) {
+  const set = new Set(ids);
+  const idx = shown.flatMap((r, i) => (set.has(r.id) ? [i] : []));
+  if (!idx.length) { pendingNext = null; return; }
+  const after = shown.slice(Math.max(...idx) + 1).find((r) => !set.has(r.id));
+  const before = shown.slice(0, Math.min(...idx)).reverse().find((r) => !set.has(r.id));
+  pendingNext = (after ?? before)?.id ?? null;
+}
+
 function setChecked(ids: string[], on: boolean) {
   let changed = false;
   for (const id of ids) {
     const d = catalog.docs[id];
     if (d && d.checked !== on) { d.checked = on; changed = true; }
   }
-  if (changed) { saveCatalog(); render(); }
+  if (changed) { saveCatalog(); render(); } else pendingNext = null;
 }
 
 // ---------- 知らせ・処理中 ----------
@@ -632,6 +655,7 @@ function bind() {
     if (t instanceof HTMLInputElement && t.dataset.check) {
       // 選んでいる行のチェックを押したときは、選んでいる行すべてに効かせる
       const targets = selection.has(id) && selection.size > 1 ? [...selection] : [id];
+      if (selection.has(id)) rememberNext(targets);
       if (t.checked) setChecked(targets, true); else uncheck(targets);
       return;
     }
@@ -670,6 +694,7 @@ function bind() {
       const ids = [...selection].filter((id) => catalog.docs[id]);
       if (!ids.length) return;
       e.preventDefault();
+      rememberNext(ids);
       if (ids.every((id) => catalog.docs[id].checked)) uncheck(ids); else setChecked(ids, true);
       return;
     }

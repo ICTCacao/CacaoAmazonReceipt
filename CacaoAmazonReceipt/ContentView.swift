@@ -11,6 +11,8 @@ struct ContentView: View {
     /// 行を選んだら、その PDF を別窓に出す
     @AppStorage("previewOnClick") private var previewOnClick = true
     @State private var dropTargeted = false
+    /// チェックを切り替えた行が絞り込みで消えたときに、次に選ぶ行
+    @State private var pendingNext: Row.ID?
 
     enum Show: String, CaseIterable, Identifiable {
         case all = "すべて", checked = "チェックあり", unchecked = "チェックなし"
@@ -72,7 +74,9 @@ struct ContentView: View {
             }
             return Alert(title: Text(m.title), message: Text(m.text))
         }
-        .onChange(of: store.year) { selection.removeAll() }
+        .onChange(of: store.year) { selection.removeAll(); pendingNext = nil }
+        .onChange(of: show) { pendingNext = nil }
+        .onChange(of: search) { pendingNext = nil }
         .onChange(of: selection) { if previewOnClick { updatePreview(open: true) } }
         .onChange(of: previewOnClick) { _, on in if on { updatePreview(open: true) } else { PDFPreview.shared.close() } }
         .disabled(store.busy != nil)
@@ -139,7 +143,8 @@ struct ContentView: View {
 
     var table: some View {
         let rows = self.rows
-        return Table(rows, selection: $selection, sortOrder: $sortOrder) {
+        return ScrollViewReader { proxy in
+        Table(rows, selection: $selection, sortOrder: $sortOrder) {
             TableColumn("注文日", value: \.date) { row in
                 Text(row.date).monospacedDigit().foregroundStyle(row.hasPDF ? .primary : .secondary)
             }
@@ -157,6 +162,7 @@ struct ContentView: View {
                 if row.hasPDF {
                     Toggle("", isOn: Binding(get: { row.checked }, set: { on in
                         let ids = targets(for: row.id)
+                        if selection.contains(row.id) { rememberNext(ids) }
                         // 外すときは、同じ内容のほかの書類もまとめて外すか聞く（ダイアログはこの操作が終わってから出す）
                         if on { store.setChecked(ids, true) } else { DispatchQueue.main.async { Actions.uncheck(ids, store) } }
                     }))
@@ -194,9 +200,28 @@ struct ContentView: View {
             let ids = selection.filter { store.catalog.docs[$0] != nil }
             guard !ids.isEmpty else { return .ignored }
             let allOn = ids.allSatisfy { store.catalog.docs[$0]?.checked == true }
+            rememberNext(Array(ids))
             if allOn { DispatchQueue.main.async { Actions.uncheck(Array(ids), store) } } else { store.setChecked(Array(ids), true) }
             return .handled
         }
+        // 「チェックあり」「チェックなし」で、切り替えた行が一覧から消えたら、その次の行を選ぶ
+        .onChange(of: rows.map(\.id)) { _, ids in
+            guard let next = pendingNext else { return }
+            pendingNext = nil
+            guard selection.isDisjoint(with: ids), ids.contains(next) else { return }
+            selection = [next]
+            proxy.scrollTo(next)
+        }
+        }
+    }
+
+    /// 切り替える行の次（なければ前）の行を覚えておく
+    func rememberNext(_ ids: [String]) {
+        let set = Set(ids)
+        let r = rows
+        let idx = r.indices.filter { set.contains(r[$0].id) }
+        guard let lo = idx.min(), let hi = idx.max() else { pendingNext = nil; return }
+        pendingNext = (r[(hi + 1)...].first { !set.contains($0.id) } ?? r[..<lo].last { !set.contains($0.id) })?.id
     }
 
     /// 選んでいる行のチェックを押したときは、選んでいる行すべてに効かせる
