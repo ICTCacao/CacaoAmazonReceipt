@@ -1,8 +1,11 @@
 // CacaoAmazonReceipt Windows 版の画面。Mac 版（SwiftUI）と同じ手順・同じ見え方にしている。
 //   ① データの取り寄せ方 → ② zip を読み込む → ③ 年と書類を選ぶ → ④ 領収書 PDF を作る
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { emitTo, listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
+import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import type { PreviewMsg } from "./preview.ts";
 import { desktopDir, join } from "@tauri-apps/api/path";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import * as pdfjs from "pdfjs-dist";
@@ -34,6 +37,8 @@ let selection = new Set<string>();
 let anchor: string | null = null;
 let shown: Row[] = [];
 let busy = false;
+/** 行を選んだら、その PDF を別窓に出す */
+let previewOnClick = localStorage.getItem("previewOnClick") !== "0";
 
 // ---------- 保存 ----------
 
@@ -176,7 +181,7 @@ function renderDetail() {
   } else if (picked.length > 1) {
     const docs = picked.map((r) => catalog.docs[r.id]).filter(Boolean);
     main.innerHTML = `<b style="color:inherit">選んだ ${picked.length} 行</b>　合計 <b>${yen(docs.reduce((s, d) => s + signedAmount(d), 0))}</b>　うちチェックあり ${docs.filter((d) => d.checked).length} 件`;
-    sub.textContent = "スペースキーでチェックを切り替えます。右クリックで PDF や Amazon の注文を開けます。";
+    sub.textContent = "スペースキーでチェックを切り替えます。1 行だけ選ぶと PDF を別窓に出します。右クリックで Amazon の注文も開けます。";
   } else {
     if (!on.length) {
       main.textContent = "チェックした書類はまだありません。見出しのチェックで、表に出ている行をすべてチェックできます。";
@@ -457,7 +462,8 @@ function rowMenu(x: number, y: number) {
     items.push({ label: "チェックを付ける", run: () => setChecked(docIDs, true) });
     items.push({ label: "チェックを外す", run: () => uncheck(docIDs) });
     items.push("-");
-    items.push({ label: "PDF を開く", run: () => openPDFs(docIDs) });
+    items.push({ label: "PDF を別窓で見る", run: () => updatePreview(new Set([docIDs[0]]), true), disabled: docIDs.length !== 1 });
+    items.push({ label: "PDF を既定のアプリで開く", run: () => openPDFs(docIDs) });
   }
   if (orders.length === 1) {
     const o = orders[0];
@@ -467,6 +473,52 @@ function rowMenu(x: number, y: number) {
     items.push({ label: "注文番号をコピー", run: () => navigator.clipboard.writeText(o) });
   }
   if (items.length) showMenu(x, y, items);
+}
+
+// ---------- PDF の別窓 ----------
+
+let previewMsg: PreviewMsg | null = null;
+let previewOpening = false;
+
+/** 選んだ 1 行の PDF を別窓に出す。open が false なら、窓が開いているときだけ書き換える */
+async function updatePreview(ids: Set<string> = selection, open = true) {
+  if (ids.size !== 1) return;
+  const id = [...ids][0];
+  const d = catalog.docs[id];
+  previewMsg = d
+    ? { id, title: `${d.date}　${d.kind}　${d.issuer}　${yen(signedAmount(d))}` }
+    : { title: "PDF のない注文", message: "この注文には PDF がありません。\n右クリックで Amazon の領収書を開けます。" };
+  const w = await WebviewWindow.getByLabel("preview");
+  if (w) { emitTo("preview", "preview-show", previewMsg); return; }
+  if (!open || !d || previewOpening) return;
+  // 窓がないときは作る。中身は、窓の準備ができてから（preview-ready）送る
+  previewOpening = true;
+  const main = getCurrentWindow();
+  let frame: { x?: number; y?: number; w: number; h: number } = { w: 640, h: 860 };
+  try {
+    const saved = JSON.parse(localStorage.getItem("previewFrame") ?? "null");
+    if (saved && saved.w > 200 && saved.h > 200) frame = saved;
+    else {
+      const f = await main.scaleFactor();
+      const p = (await main.outerPosition()).toLogical(f);
+      const s = (await main.outerSize()).toLogical(f);
+      frame = { x: p.x + s.width + 8, y: p.y, w: 640, h: Math.max(600, Math.min(s.height, 900)) };
+    }
+  } catch { /* 決まった大きさで出す */ }
+  const pw = new WebviewWindow("preview", {
+    url: "preview.html", title: previewMsg.title,
+    width: frame.w, height: frame.h, x: frame.x, y: frame.y, center: frame.x === undefined,
+    minWidth: 320, minHeight: 360, focus: false,
+  });
+  pw.once("tauri://created", () => {
+    previewOpening = false;
+    main.setFocus().catch(() => {});   // 一覧のキー操作を続けられるよう、本体にフォーカスを戻す
+  });
+  pw.once("tauri://error", (e) => { previewOpening = false; console.error(e); });
+}
+
+async function closePreview() {
+  (await WebviewWindow.getByLabel("preview"))?.close();
 }
 
 function openPDFs(ids: string[]) {
@@ -516,6 +568,7 @@ function selectRow(id: string, e: MouseEvent) {
   }
   document.querySelectorAll<HTMLTableRowElement>("#tbody tr").forEach((tr) => tr.classList.toggle("sel", selection.has(tr.dataset.id!)));
   renderDetail();
+  if (previewOnClick) updatePreview();
 }
 
 function bind() {
@@ -541,6 +594,15 @@ function bind() {
     localStorage.setItem("includeMissing", includeMissing ? "1" : "0");
     render();
   };
+  $<HTMLInputElement>("optPreview").checked = previewOnClick;
+  $<HTMLInputElement>("optPreview").onchange = (e) => {
+    previewOnClick = (e.target as HTMLInputElement).checked;
+    localStorage.setItem("previewOnClick", previewOnClick ? "1" : "0");
+    if (previewOnClick) updatePreview(); else closePreview();
+  };
+  listen("preview-ready", () => { if (previewMsg) emitTo("preview", "preview-show", previewMsg); });
+  // 本体を閉じたら、別窓も閉じる
+  getCurrentWindow().onCloseRequested(() => closePreview());
   $<HTMLInputElement>("search").oninput = (e) => { search = (e.target as HTMLInputElement).value; renderTable(); renderSummary(); };
 
   $("checkAll").onclick = (e) => {

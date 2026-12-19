@@ -10,6 +10,12 @@ export default defineConfig(() => ({
   //
   // 1. prevent Vite from obscuring rust errors
   clearScreen: false,
+  // 本体の窓と、PDF の別窓（preview.html）
+  build: {
+    rollupOptions: {
+      input: { main: "index.html", preview: "preview.html" },
+    },
+  },
   // 2. tauri expects a fixed port, fail if that port is not available
   server: {
     port: 1420,

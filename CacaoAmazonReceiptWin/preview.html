@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PDF</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/preview.ts" defer></script>
+  </head>
+  <body class="previewbody">
+    <div class="previewbar">
+      <span id="pvInfo" class="note"></span>
+      <span class="spacer"></span>
+      <button id="pvOut" title="縮小（Ctrl+−）">−</button>
+      <button id="pvFit" title="幅に合わせる（Ctrl+0）">幅に合わせる</button>
+      <button id="pvIn" title="拡大（Ctrl++）">＋</button>
+      <button id="pvOpen" title="既定のアプリで開く">アプリで開く</button>
+    </div>
+    <div id="pvPages" class="pvpages" tabindex="0"></div>
+    <div id="pvNote" class="pvnote" hidden></div>
+  </body>
+</html>
