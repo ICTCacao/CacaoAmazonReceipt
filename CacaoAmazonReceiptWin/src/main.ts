@@ -123,9 +123,9 @@ function renderTable() {
     const box = r.hasPDF ? `<input type="checkbox" data-check="${r.id}" ${r.checked ? "checked" : ""} />` : "–";
     const amt = r.hasPDF || r.amount ? yen(r.amount) : "";
     html.push(
-      `<tr data-id="${r.id}" class="${cls}"><td class="c">${box}</td><td class="num">${r.date}</td>` +
+      `<tr data-id="${r.id}" class="${cls}"><td class="num">${r.date}</td>` +
       `<td class="kind">${esc(r.kind)}</td><td title="${esc(r.issuer)}">${esc(r.issuer)}</td>` +
-      `<td title="${esc(r.items)}">${esc(r.items)}</td><td class="r num">${amt}</td><td class="oid">${r.orderID}</td></tr>`,
+      `<td class="c">${box}</td><td title="${esc(r.items)}">${esc(r.items)}</td><td class="r num">${amt}</td><td class="oid">${r.orderID}</td></tr>`,
     );
   }
   $("tbody").innerHTML = html.join("");
@@ -177,6 +177,7 @@ function renderDetail() {
       `注文番号 ${r.orderID}`,
       d?.invoiceNo ? `請求書番号 ${d.invoiceNo}` : "",
       r.hasPDF ? `${r.pages} ページ` : "右クリックで Amazon の領収書を開けます",
+      r.hasPDF ? "スペースキーでチェックを付ける／外す" : "",
     ].filter(Boolean).join("・");
   } else if (picked.length > 1) {
     const docs = picked.map((r) => catalog.docs[r.id]).filter(Boolean);

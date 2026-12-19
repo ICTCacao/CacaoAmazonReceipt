@@ -28,7 +28,7 @@ struct ContentView: View {
                 filterBar
                 Divider()
                 table
-                    .overlay(alignment: .topLeading) { headerCheck }
+                    .background { headerCheck }
                 Divider()
                 summaryBar
                     .background(Color("CacaoBar"))
@@ -130,32 +130,16 @@ struct ContentView: View {
         let ids = rows.filter(\.hasPDF).map(\.id)
         let on = ids.filter { store.catalog.docs[$0]?.checked == true }.count
         let state: NSControl.StateValue = ids.isEmpty || on == 0 ? .off : (on == ids.count ? .on : .mixed)
-        return HeaderCheckbox(state: state, enabled: !ids.isEmpty) {
+        return HeaderCheckbox(state: state, enabled: !ids.isEmpty,
+                              help: on == ids.count && !ids.isEmpty ? "表示中のチェックをすべて外す" : "表示中をすべてチェック") {
             store.setChecked(ids, on != ids.count)
         }
-        .frame(width: 18, height: 18)
-        .help(on == ids.count && !ids.isEmpty ? "表示中のチェックをすべて外す" : "表示中をすべてチェック")
-        .padding(.leading, 14)
-        .padding(.top, 5)
+        .frame(width: 0, height: 0)
     }
 
     var table: some View {
         let rows = self.rows
         return Table(rows, selection: $selection, sortOrder: $sortOrder) {
-            TableColumn("", value: \.checkedSort) { row in
-                if row.hasPDF {
-                    Toggle("", isOn: Binding(get: { row.checked }, set: { on in
-                        let ids = targets(for: row.id)
-                        // 外すときは、同じ内容のほかの書類もまとめて外すか聞く（ダイアログはこの操作が終わってから出す）
-                        if on { store.setChecked(ids, true) } else { DispatchQueue.main.async { Actions.uncheck(ids, store) } }
-                    }))
-                        .labelsHidden()
-                        .toggleStyle(.checkbox)
-                } else {
-                    Image(systemName: "minus").foregroundStyle(.tertiary)
-                }
-            }
-            .width(28)
             TableColumn("注文日", value: \.date) { row in
                 Text(row.date).monospacedDigit().foregroundStyle(row.hasPDF ? .primary : .secondary)
             }
@@ -169,6 +153,22 @@ struct ContentView: View {
                 Text(row.issuer).foregroundStyle(row.hasPDF ? .primary : .secondary).help(row.issuer)
             }
             .width(min: 80, ideal: 170)
+            TableColumn("", value: \.checkedSort) { row in
+                if row.hasPDF {
+                    Toggle("", isOn: Binding(get: { row.checked }, set: { on in
+                        let ids = targets(for: row.id)
+                        // 外すときは、同じ内容のほかの書類もまとめて外すか聞く（ダイアログはこの操作が終わってから出す）
+                        if on { store.setChecked(ids, true) } else { DispatchQueue.main.async { Actions.uncheck(ids, store) } }
+                    }))
+                        .labelsHidden()
+                        .toggleStyle(.checkbox)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                } else {
+                    Image(systemName: "minus").foregroundStyle(.tertiary)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
+            }
+            .width(28)
             TableColumn("内容", value: \.items) { row in
                 Text(row.items).foregroundStyle(row.hasPDF ? .primary : .secondary).help(row.items)
             }
@@ -287,7 +287,8 @@ struct ContentView: View {
                     .lineLimit(2).textSelection(.enabled)
                 Text(["注文番号 \(r.orderID)",
                       (d?.invoiceNo ?? "").isEmpty ? nil : "請求書番号 \(d!.invoiceNo)",
-                      r.hasPDF ? "\(r.pages) ページ" : "右クリックで Amazon の領収書を開けます"]
+                      r.hasPDF ? "\(r.pages) ページ" : "右クリックで Amazon の領収書を開けます",
+                      r.hasPDF ? "スペースキーでチェックを付ける／外す" : nil]
                         .compactMap { $0 }.joined(separator: "・"))
                     .font(.caption).foregroundStyle(.secondary).monospacedDigit().textSelection(.enabled)
             } else if picked.count > 1 {
@@ -440,29 +441,78 @@ struct EmptyDropView: View {
 }
 
 
-// MARK: - 見出しのチェック（SwiftUI の Toggle では「一部だけ」の表示ができないので NSButton を使う）
+// MARK: - 見出しのチェック
+// SwiftUI の Toggle では「一部だけ」の表示ができず、Table の見出しにも部品を置けないので、
+// 表の見出し（NSTableHeaderView）の中に NSButton を差し込み、チェックの列（見出しが空の列）に合わせて動かす。
 struct HeaderCheckbox: NSViewRepresentable {
     var state: NSControl.StateValue
     var enabled: Bool
+    var help: String
     var action: () -> Void
 
-    func makeNSView(context: Context) -> NSButton {
-        let b = NSButton(checkboxWithTitle: "", target: context.coordinator, action: #selector(Coordinator.clicked))
-        b.allowsMixedState = true
-        return b
+    func makeNSView(context: Context) -> NSView {
+        let v = NSView()
+        DispatchQueue.main.async { context.coordinator.attach(from: v) }
+        return v
     }
 
-    func updateNSView(_ b: NSButton, context: Context) {
-        context.coordinator.action = action
-        b.state = state
-        b.isEnabled = enabled
+    func updateNSView(_ v: NSView, context: Context) {
+        let c = context.coordinator
+        c.action = action
+        c.button.state = state
+        c.button.isEnabled = enabled
+        c.button.toolTip = help
+        if c.table == nil { DispatchQueue.main.async { c.attach(from: v) } }
     }
 
     func makeCoordinator() -> Coordinator { Coordinator(action: action) }
 
     final class Coordinator: NSObject {
         var action: () -> Void
-        init(action: @escaping () -> Void) { self.action = action }
+        let button: NSButton
+        weak var table: NSTableView?
+
+        init(action: @escaping () -> Void) {
+            self.action = action
+            button = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+            super.init()
+            button.allowsMixedState = true
+            button.target = self
+            button.action = #selector(clicked)
+        }
+
         @objc func clicked() { action() }
+
+        /// 同じ窓の中の表を探して、その見出しにボタンを入れる
+        func attach(from v: NSView) {
+            guard table == nil, let root = v.window?.contentView,
+                  let t = Self.findTable(in: root), let header = t.headerView else { return }
+            table = t
+            header.addSubview(button)
+            let nc = NotificationCenter.default
+            for name in [NSTableView.columnDidResizeNotification, NSTableView.columnDidMoveNotification] {
+                nc.addObserver(self, selector: #selector(place), name: name, object: t)
+            }
+            header.postsFrameChangedNotifications = true
+            nc.addObserver(self, selector: #selector(place), name: NSView.frameDidChangeNotification, object: header)
+            place()
+        }
+
+        @objc func place() {
+            guard let t = table, let header = t.headerView,
+                  let i = t.tableColumns.firstIndex(where: { $0.title.isEmpty }) else { return }
+            let r = header.headerRect(ofColumn: i)
+            let size = button.fittingSize
+            button.frame = NSRect(x: r.midX - size.width / 2, y: r.midY - size.height / 2,
+                                  width: size.width, height: size.height).integral
+        }
+
+        static func findTable(in v: NSView) -> NSTableView? {
+            if let t = v as? NSTableView, t.headerView != nil { return t }
+            for s in v.subviews { if let t = findTable(in: s) { return t } }
+            return nil
+        }
+
+        deinit { NotificationCenter.default.removeObserver(self) }
     }
 }
